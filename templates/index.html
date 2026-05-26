@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Crop Yield Prediction - AgriML</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes floatAnimation {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes growScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fieldSway {
+            0%, 100% { transform: rotateZ(-0.5deg); }
+            50% { transform: rotateZ(0.5deg); }
+        }
+
+        /* Background Animation */
+        body {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 25%, #6b9f3f 50%, #8fc857 75%, #a8d868 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animated background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.05) 35px, rgba(255,255,255,.05) 70px);
+            animation: fieldSway 6s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(to top, rgba(45, 80, 22, 0.5), transparent);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            position: relative;
+            z-index: 1;
+            animation: slideInDown 0.8s ease;
+        }
+
+        /* Header Section */
+        .header-section {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease;
+        }
+
+        .header-section h1 {
+            font-size: 3em;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+            animation: slideInDown 0.8s ease;
+        }
+
+        .header-section p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            animation: slideInDown 1s ease;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .floating-icon {
+            font-size: 4em;
+            display: inline-block;
+            animation: floatAnimation 3s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            animation: slideInUp 0.8s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Card Header */
+        .card-header {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 50%, #6b9f3f 100%);
+            color: white;
+            border: none;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .card-header h1 {
+            font-size: 2.5em;
+            margin: 0;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+            animation: slideInDown 0.8s ease;
+        }
+
+        .card-header p {
+            margin: 12px 0 0 0;
+            font-size: 1em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            animation: slideInDown 1s ease;
+        }
+
+        /* Form Body */
+        .card-body {
+            padding: 35px;
+            animation: fadeIn 1.2s ease;
+        }
+
+        /* Info Badge */
+        .info-badge {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 5px solid #4a7c2c;
+            color: #2d5016;
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-size: 0.95em;
+            font-weight: 500;
+            animation: slideInUp 1s ease;
+            box-shadow: 0 4px 15px rgba(74, 124, 44, 0.1);
+        }
+
+        /* Form Labels */
+        .form-label {
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #d4e8d4;
+            padding: 14px 18px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            background-color: #fafbfa;
+            color: #2d5016;
+        }
+
+        .form-control::placeholder {
+            color: #9fc17a;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4a7c2c;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 0.3rem rgba(74, 124, 44, 0.15);
+            color: #2d5016;
+        }
+
+        .form-control:hover, .form-select:hover {
+            border-color: #6b9f3f;
+        }
+
+        .form-select option {
+            background-color: white;
+            color: #2d5016;
+        }
+
+        /* Form Row Animation */
+        .row {
+            margin-bottom: 20px;
+            animation: slideInUp 0.8s ease backwards;
+        }
+
+        .row:nth-child(1) { animation-delay: 0.1s; }
+        .row:nth-child(2) { animation-delay: 0.2s; }
+        .row:nth-child(3) { animation-delay: 0.3s; }
+
+        /* Button Styling */
+        .btn-predict {
+            background: linear-gradient(135deg, #4a7c2c 0%, #6b9f3f 50%, #8fc857 100%);
+            background-size: 200% 200%;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.05em;
+            font-weight: 700;
+            border-radius: 15px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 20px rgba(74, 124, 44, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-predict::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(74, 124, 44, 0.4);
+            background-position: right bottom;
+        }
+
+        .btn-predict:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-predict:active {
+            transform: translateY(-1px);
+        }
+
+        /* Prediction Result */
+        .prediction-result {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 50%, #ffd54f 100%);
+            border-left: 6px solid #ff9800;
+            color: #e65100;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 25px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 10px 30px rgba(255, 152, 0, 0.2);
+            animation: slideInUp 0.6s ease;
+        }
+
+        .prediction-result.show {
+            display: block;
+            animation: growScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .prediction-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .prediction-value {
+            font-size: 3.5em;
+            font-weight: 900;
+            margin-bottom: 12px;
+            animation: bounce 1s ease infinite;
+            background: linear-gradient(135deg, #ff9800, #ff6f00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .prediction-unit {
+            font-size: 1em;
+            opacity: 0.85;
+            font-weight: 600;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 50%, #ef9a9a 100%);
+            border-left: 6px solid #f44336;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-weight: 500;
+            box-shadow: 0 6px 20px rgba(244, 67, 54, 0.15);
+            animation: slideInUp 0.5s ease;
+        }
+
+        .error-message strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        /* Loading State */
+        .loading {
+            position: relative;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-section h1 {
+                font-size: 2.2em;
+            }
+
+            .card {
+                border-radius: 20px;
+            }
+
+            .card-header {
+                padding: 30px 20px;
+            }
+
+            .card-header h1 {
+                font-size: 1.8em;
+            }
+
+            .card-body {
+                padding: 25px;
+            }
+
+            .btn-predict {
+                font-size: 0.95em;
+                padding: 14px 30px;
+                margin-top: 20px;
+            }
+
+            .prediction-value {
+                font-size: 2.5em;
+            }
+        }
+
+        /* Scroll Animation */
+        @media (prefers-reduced-motion: no-preference) {
+            html {
+                scroll-behavior: smooth;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <div class="floating-icon">🌾</div>
+            <h1>Crop Yield Prediction</h1>
+            <p>🚜 Smart Agriculture Forecasting System</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h1>🌱 AgriML Yield Predictor</h1>
+                <p>Powered by Machine Learning Technology</p>
+            </div>
+
+            <div class="card-body">
+                <div class="info-badge">
+                    ✨ Enter agricultural parameters below to get accurate crop yield predictions
+                </div>
+
+                <form method="POST" action="/predict" id="predictionForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="Year" class="form-label">📅 Year</label>
+                            <input type="number" class="form-control" id="Year" name="Year" 
+                                   placeholder="e.g., 2023" min="1990" max="2100" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="avg_temp" class="form-label">🌡️ Temperature (°C)</label>
+                            <input type="number" class="form-control" id="avg_temp" name="avg_temp" 
+                                   placeholder="e.g., 25.5" step="0.1" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="average_rain_fall_mm_per_year" class="form-label">💧 Rainfall (mm)</label>
+                            <input type="number" class="form-control" id="average_rain_fall_mm_per_year" 
+                                   name="average_rain_fall_mm_per_year" placeholder="e.g., 1200" step="0.1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="pesticides_tonnes" class="form-label">🧪 Pesticides (tonnes)</label>
+                            <input type="number" class="form-control" id="pesticides_tonnes" name="pesticides_tonnes" 
+                                   placeholder="e.g., 5.2" step="0.1" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="Area" class="form-label">🌍 Region/Country</label>
+                            <select class="form-select" id="Area" name="Area" required>
+                                <option value="">-- Select Region --</option>
+                                <option value="Afghanistan">Afghanistan</option>
+                                <option value="Albania">Albania</option>
+                                <option value="Algeria">Algeria</option>
+                                <option value="Argentina">Argentina</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Austria">Austria</option>
+                                <option value="Bangladesh">Bangladesh</option>
+                                <option value="Belgium">Belgium</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="Canada">Canada</option>
+                                <option value="Chile">Chile</option>
+                                <option value="China">China</option>
+                                <option value="Colombia">Colombia</option>
+                                <option value="Denmark">Denmark</option>
+                                <option value="Egypt">Egypt</option>
+                                <option value="Finland">Finland</option>
+                                <option value="France">France</option>
+                                <option value="Germany">Germany</option>
+                                <option value="Ghana">Ghana</option>
+                                <option value="Greece">Greece</option>
+                                <option value="Hungary">Hungary</option>
+                                <option value="India">India</option>
+                                <option value="Indonesia">Indonesia</option>
+                                <option value="Iran">Iran</option>
+                                <option value="Iraq">Iraq</option>
+                                <option value="Ireland">Ireland</option>
+                                <option value="Italy">Italy</option>
+                                <option value="Japan">Japan</option>
+                                <option value="Kazakhstan">Kazakhstan</option>
+                                <option value="Kenya">Kenya</option>
+                                <option value="Mexico">Mexico</option>
+                                <option value="Netherlands">Netherlands</option>
+                                <option value="Nigeria">Nigeria</option>
+                                <option value="Pakistan">Pakistan</option>
+                                <option value="Peru">Peru</option>
+                                <option value="Poland">Poland</option>
+                                <option value="Portugal">Portugal</option>
+                                <option value="Russia">Russia</option>
+                                <option value="South Africa">South Africa</option>
+                                <option value="South Korea">South Korea</option>
+                                <option value="Spain">Spain</option>
+                                <option value="Sweden">Sweden</option>
+                                <option value="Thailand">Thailand</option>
+                                <option value="Turkey">Turkey</option>
+                                <option value="Ukraine">Ukraine</option>
+                                <option value="United Kingdom">United Kingdom</option>
+                                <option value="United States">United States</option>
+                                <option value="Vietnam">Vietnam</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="Item" class="form-label">🌻 Crop Type</label>
+                            <select class="form-select" id="Item" name="Item" required>
+                                <option value="">-- Select Crop --</option>
+                                <option value="Rice, paddy">🍚 Rice</option>
+                                <option value="Maize">🌽 Maize</option>
+                                <option value="Wheat">🌾 Wheat</option>
+                                <option value="Soybeans">🫘 Soybeans</option>
+                                <option value="Potatoes">🥔 Potatoes</option>
+                                <option value="Sorghum">🌾 Sorghum</option>
+                                <option value="Cassava">🥜 Cassava</option>
+                                <option value="Sweet potatoes">🍠 Sweet Potatoes</option>
+                                <option value="Plantains and others">🍌 Plantains</option>
+                                <option value="Yams">🥔 Yams</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-predict">⚡ Predict Yield</button>
+                </form>
+
+                {% if error %}
+                <div class="error-message">
+                    <strong>⚠️ Error:</strong> {{ error }}
+                </div>
+                {% endif %}
+
+                {% if prediction %}
+                <div class="prediction-result show">
+                    <div class="prediction-label">📊 Predicted Crop Yield</div>
+                    <div class="prediction-value">{{ "%.2f"|format(prediction) }}</div>
+                    <div class="prediction-unit">📈 tonnes per hectare</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const form = document.getElementById('predictionForm');
+        const submitBtn = document.querySelector('.btn-predict');
+
+        form.addEventListener('submit', function(e) {
+            // Add loading animation to button
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '⏳ Predicting...';
+            submitBtn.disabled = true;
+            
+            // Form will be submitted to Flask backend
+            setTimeout(() => {
+                // Reset button after 2 seconds (in case of error)
+            }, 2000);
+        });
+
+        // Add animation to form inputs on focus
+        const inputs = document.querySelectorAll('.form-control, .form-select');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.style.transform = 'scale(1.02)';
+            });
+            input.addEventListener('blur', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
